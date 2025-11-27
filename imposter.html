@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imposter – Klasseversjon</title>
+
+<!-- App-ikon (iPhone) -->
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAQAAAAAYLlVAAABKklEQVR4Ae3WO0oDQRDG8f8TBJDaUqqgFoQeodqCkS2oKZCsYWgWS5A6ZAbcAhCkCYvLw/wZklDksq76tv5v33jjDyXO8AMwdYAm0Atat5F4DfNkIx2i7wBZ4qYHh8AEeKwP4gcv5js9wCm1LqQAb6jfIDUAWs0D4lTgq0G1TtWgO2Je5F2NQ/iAWlH7gB7kibHcWlXxxUhyfN4xvQTEWC45YcjT8bypuU8nMV2jCFvLosgY5C6HIlujA3jGle1QvczDPuGmVbVq4C9wyUcrgV8x6vhXf4CsR8tKy3VRajLM9vb22aTAxp42GZnYphMAAAAAElFTkSuQmCC">
+
+<style>
+    :root {
+        --bg: #f2f2f2;
+        --text: #000;
+        --card: #fff;
+        --button-bg: #4CAF50;
+        --button-text: #fff;
+    }
+
+    body.dark {
+        --bg: #111;
+        --text: #fff;
+        --card: #222;
+        --button-bg: #5cb85c;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background: var(--bg);
+        color: var(--text);
+        text-align: center;
+        transition: background 0.3s, color 0.3s;
+    }
+
+    h1 { font-size: 30px; margin-bottom: 10px; }
+
+    .toggle-dark {
+        position: fixed;
+        top: 5px;
+        right: 5px;
+        background: #444;
+        color: white;
+        padding: 5px 5px;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+
+    .card {
+        background: var(--card);
+        padding: 25px;
+        border-radius: 16px;
+        max-width: 600px;
+        margin: auto;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        transition: background 0.3s;
+    }
+
+    input, select, button {
+        width: 100%;
+        padding: 16px;
+        margin: 14px 0;
+        font-size: 22px;
+        border-radius: 10px;
+        border: 1px solid #bbb;
+    }
+
+    button {
+        background: var(--button-bg);
+        color: var(--button-text);
+        border: none;
+        font-size: 24px;
+        padding: 18px;
+    }
+
+    #roleBox {
+        font-size: 32px;
+        font-weight: bold;
+        margin: 25px 0;
+    }
+</style>
+</head>
+<body>
+
+<button class="toggle-dark" onclick="toggleDark()">🌗</button>
+
+<h1>Imposter – Klasseversjon</h1>
+
+<div class="card" id="setup">
+    <h2>Sett opp spillet</h2>
+
+    <label>Hemmelig ord:</label>
+    <input type="text" id="secretWord" placeholder="Skriv ordet her">
+
+    <label>Antall elever:</label>
+    <select id="studentCount">
+        <option>1</option><option>2</option><option>3</option><option>4</option>
+        <option>5</option><option>6</option><option>7</option><option>8</option>
+        <option>9</option><option>10</option><option>11</option><option>12</option>
+        <option>13</option><option>14</option><option>15</option><option>16</option>
+        <option>17</option><option>18</option><option>19</option><option>20</option>
+        <option>21</option><option>22</option><option>23</option><option>24</option>
+        <option>25</option><option>26</option><option>27</option><option>28</option>
+        <option>29</option><option>30</option>
+    </select>
+
+    <label>Antall impostere:</label>
+    <select id="imposterCount">
+        <option>1</option><option>2</option><option>3</option><option>4</option>
+        <option>5</option><option>6</option><option>7</option><option>8</option>
+        <option>9</option><option>10</option>
+    </select>
+
+    <button type="button" onclick="startGame()">Start spillet</button>
+</div>
+
+<div class="card" id="game" style="display:none;">
+    <h2>Elev <span id="currentNumber"></span></h2>
+
+    <button type="button" onclick="playSound(); showRole()">Vis min rolle</button>
+
+    <div id="roleBox"></div>
+
+    <button type="button" onclick="playSound(); nextStudent()">Neste elev</button>
+</div>
+
+<div class="card" id="finished" style="display:none;">
+    <h2>Alle elever har sett rollen sin!</h2>
+    <button type="button" onclick="restart()">Start på nytt</button>
+</div>
+
+<script>
+    let roles = [];
+    let index = 0;
+
+    // Lyd
+    const sound = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAABCxAgAEABAAZGF0YQAAAAA=");
+
+    function playSound() {
+        sound.currentTime = 0;
+        sound.play();
+    }
+
+    // Mørk modus
+    function toggleDark() {
+        document.body.classList.toggle("dark");
+    }
+
+    function startGame() {
+        const word = document.getElementById("secretWord").value.trim();
+        const students = Number(document.getElementById("studentCount").value);
+        const imposters = Number(document.getElementById("imposterCount").value);
+
+        if (!word) { alert("Skriv inn et ord!"); return; }
+        if (imposters >= students) {
+            alert("Antall impostere må være mindre enn antall elever!");
+            return;
+        }
+
+        roles = Array(students).fill(word);
+        for (let i = 0; i < imposters; i++) roles[i] = "IMPOSTER";
+        roles.sort(() => Math.random() - 0.5);
+
+        index = 0;
+        document.getElementById("setup").style.display = "none";
+        document.getElementById("game").style.display = "block";
+        updateNumber();
+    }
+
+    function updateNumber() {
+        document.getElementById("currentNumber").textContent = index + 1;
+        document.getElementById("roleBox").textContent = "";
+    }
+
+    function showRole() {
+        document.getElementById("roleBox").textContent = roles[index];
+    }
+
+    function nextStudent() {
+        index++;
+        if (index >= roles.length) {
+            document.getElementById("game").style.display = "none";
+            document.getElementById("finished").style.display = "block";
+        } else {
+            updateNumber();
+        }
+    }
+
+    function restart() {
+        document.getElementById("finished").style.display = "none";
+        document.getElementById("setup").style.display = "block";
+    }
+</script>
+
+</body>
+</html>
